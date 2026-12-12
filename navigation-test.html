@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Vizio Local Navigation</title>
+<style>
+body {
+    background: #101827;
+    color: white;
+    font: 28px Arial;
+    padding: 50px;
+}
+</style>
+</head>
+<body>
+<h1>VIZIO LOCAL NAVIGATION</h1>
+<pre id="out"></pre>
+<script>
+function log(t) {
+    document.getElementById("out").textContent += t + "\n";
+}
+async function run() {
+    try {
+        await navigator.serviceWorker.register("./sw.js");
+        await navigator.serviceWorker.ready;
+
+        for (let i = 0; i < 50; i++) {
+            if (navigator.serviceWorker.controller) break;
+            await new Promise(r => setTimeout(r, 200));
+        }
+
+        if (!navigator.serviceWorker.controller) {
+            throw new Error("No controller");
+        }
+
+        log("SERVICE WORKER ACTIVE");
+
+        const response = await fetch("./local-page.html");
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const html = await response.text();
+
+        if (!html.includes("SUCCESS - HTML FROM LOCAL STORAGE")) {
+            throw new Error("Unexpected response");
+        }
+
+        log("LOCAL HTML VERIFIED");
+        log("OPENING LOCAL PAGE IN 5 SECONDS");
+
+        setTimeout(() => {
+            location.href = "./local-page.html";
+        }, 5000);
+
+    } catch(e) {
+        log("ERROR: " + e.message);
+    }
+}
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Vizio PWA Test</title>
+<style>
+body {
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 50px;
+    font-size: 25px;
+}
+h1 { color: #60a5fa; }
+pre { line-height: 1.6; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>VIZIO PWA DIAGNOSTICS</h1>
+<pre id="results"></pre>
+<script>
+const out = document.getElementById("results");
+function log(name, value) {
+    out.textContent += name + ": " + value + "\n";
+}
+async function test() {
+    log("HTTPS", location.protocol === "https:");
+    log("Secure Context", window.isSecureContext);
+    log("Service Worker", "serviceWorker" in navigator);
+    log("Cache Storage", "caches" in window);
+    log("IndexedDB", "indexedDB" in window);
+    log("Device Memory GB", navigator.deviceMemory || "Unknown");
+
+    if (navigator.storage && navigator.storage.estimate) {
+        try {
+            const s = await navigator.storage.estimate();
+            log("Storage Quota MiB", Math.round(s.quota / 1048576));
+            log("Storage Used MiB", Math.round(s.usage / 1048576));
+        } catch(e) {
+            log("Storage Error", e.message);
+        }
+    }
+
+    if ("caches" in window) {
+        try {
+            const cache = await caches.open("vizio-test");
+            await cache.put("test.txt", new Response("SUCCESS"));
+            const result = await cache.match("test.txt");
+            log("Cache Write/Read", await result.text());
+            await caches.delete("vizio-test");
+        } catch(e) {
+            log("Cache Error", e.message);
+        }
+    }
+    log("Diagnostics", "COMPLETE");
+}
+test();
+</script>
+</body>
+</html>

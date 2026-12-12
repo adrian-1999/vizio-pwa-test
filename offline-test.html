@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Vizio Offline Test</title>
+<style>
+body {
+    background: #101827;
+    color: white;
+    font: 28px Arial;
+    padding: 50px;
+}
+h1 { color: #60a5fa; }
+pre { white-space: pre-wrap; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>VIZIO OFFLINE TEST</h1>
+<pre id="out"></pre>
+<script>
+function log(t) {
+    document.getElementById("out").textContent += t + "\n";
+}
+async function run() {
+    try {
+        await navigator.serviceWorker.register("./sw.js");
+        log("REGISTRATION: SUCCESS");
+
+        await navigator.serviceWorker.ready;
+        log("SERVICE WORKER: ACTIVE");
+
+        for (let i = 0; i < 50; i++) {
+            if (navigator.serviceWorker.controller) break;
+            await new Promise(r => setTimeout(r, 200));
+        }
+
+        if (!navigator.serviceWorker.controller) {
+            throw new Error("Page not controlled");
+        }
+
+        log("PAGE CONTROLLED: YES");
+
+        const response = await fetch("./offline-proof.txt");
+        if (!response.ok) throw new Error("Cache response failed");
+
+        log(await response.text());
+        log("TEST COMPLETE");
+    } catch(e) {
+        log("ERROR: " + e.message);
+    }
+}
+run();
+</script>
+</body>
+</html>

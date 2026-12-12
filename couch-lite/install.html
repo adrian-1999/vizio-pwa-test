@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Couch TV Lite Installer</title>
+</head>
+<body style="background:#101827;color:white;font:30px Arial;padding:50px">
+<h1>COUCH TV LITE</h1>
+<pre id="status">Starting installation...</pre>
+<script>
+const status = document.getElementById("status");
+
+async function install() {
+    try {
+        status.textContent = "Registering Service Worker...";
+        const registration = await navigator.serviceWorker.register("./sw.js");
+        status.textContent = "Downloading files. Please wait...";
+        for (let i = 0; i < 180 && !registration.active; i++) { await new Promise(r => setTimeout(r, 1000)); }
+if (!registration.active) throw new Error("Installation timeout");
+
+        const cache = await caches.open("couch-lite-v1");
+        const files = await cache.keys();
+
+        status.textContent =
+            "SERVICE WORKER: ACTIVE\n" +
+            "FILES CACHED: " + files.length + "/116\n" +
+            (files.length === 116
+                ? "SUCCESS - CACHE COMPLETE"
+                : "WARNING - CACHE INCOMPLETE");
+
+    } catch (error) {
+        status.textContent = "ERROR: " + error.message;
+    }
+}
+
+install();
+</script>
+</body>
+</html>
+

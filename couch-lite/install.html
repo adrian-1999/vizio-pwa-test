@@ -18,13 +18,13 @@ async function install() {
         for (let i = 0; i < 180 && !registration.active; i++) { await new Promise(r => setTimeout(r, 1000)); }
 if (!registration.active) throw new Error("Installation timeout");
 
-        const cache = await caches.open("couch-lite-v1");
+        const cache = await caches.open("couch-lite-v2");
         const files = await cache.keys();
 
         status.textContent =
             "SERVICE WORKER: ACTIVE\n" +
-            "FILES CACHED: " + files.length + "/116\n" +
-            (files.length === 116
+            "FILES CACHED: " + files.length + "/115\n" +
+            (files.length === 115
                 ? "SUCCESS - CACHE COMPLETE"
                 : "WARNING - CACHE INCOMPLETE");
 
@@ -37,4 +37,5 @@ install();
 </script>
 </body>
 </html>
+
 

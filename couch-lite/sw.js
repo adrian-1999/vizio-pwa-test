@@ -1,4 +1,4 @@
-﻿const CACHE = "couch-lite-v1";
+﻿const CACHE = "couch-lite-v2";
 
 self.addEventListener("install", event => {
     event.waitUntil((async () => {
@@ -24,3 +24,4 @@ self.addEventListener("fetch", event => {
         return saved || fetch(event.request);
     })());
 });
+

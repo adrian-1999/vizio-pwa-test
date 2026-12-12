@@ -21,7 +21,8 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);
         const saved = await cache.match(event.request);
-        return saved || fetch(event.request);
+        return saved || new Response("LOCAL CACHE MISS", {status: 503});
     })());
 });
+
 
